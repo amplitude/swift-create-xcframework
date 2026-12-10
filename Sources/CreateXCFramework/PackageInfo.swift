@@ -229,6 +229,24 @@ struct PackageInfo {
         return productNames
     }
 
+    // MARK: - Privacy manifests
+
+    func privacyManifest(for targetName: String) throws -> Foundation.URL? {
+        guard let target = self.graph.allTargets.first(where: { $0.name == targetName }) else {
+            return nil
+        }
+
+        #if compiler(>=6.2)
+        let resources = target.underlying.resources
+        #else
+        let resources = target.underlyingTarget.resources
+        #endif
+
+        return try PrivacyManifest.discover(in: resources.map {
+            Foundation.URL(fileURLWithPath: $0.path.pathString)
+        })
+    }
+
     func printAllProducts (project: Xcode.Project) {
         let allLibraryProductNames = self.manifest.libraryProductNames
         let xcodeTargetNames = project.frameworkTargets.map { $0.name }
